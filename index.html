@@ -1722,25 +1722,61 @@ html { scroll-padding-top: 82px; }
   aspect-ratio: 16 / 9;
 }
 .product-film-play {
+  --film-controls-clearance: 56px;
   position: absolute;
-  right: clamp(10px, 2vw, 24px);
-  bottom: clamp(10px, 2vw, 24px);
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 8px 15px;
-  border: 1px solid #fff6;
-  border-radius: 99px;
-  background: var(--green);
-  color: #faf7ee;
-  font: 600 14px/1.25 var(--sans);
-  box-shadow: 0 5px 20px #122a2680;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #fffef7;
+  font: 500 14px/1.4 var(--sans);
   cursor: pointer;
+  clip-path: inset(0 0 var(--film-controls-clearance) 0);
+  -webkit-tap-highlight-color: transparent;
 }
-.product-film-play[hidden] { display: none; }
-.product-film-play:hover { background: #285640; }
-.product-film-play:focus-visible { outline: 2px solid #faf7ee; outline-offset: 3px; }
+.film-play-content { display: grid; justify-items: center; gap: 12px; pointer-events: none; }
+.film-play-disc {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 6.5vw, 92px);
+  aspect-ratio: 1;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #123b2fc9;
+  box-shadow: 0 8px 32px #071e2b40;
+  backdrop-filter: blur(8px);
+  transition: opacity .18s ease, transform .18s ease, background .18s ease;
+}
+.film-play-disc svg { width: 40%; height: 40%; }
+.film-play-icon { transform: translateX(2px); }
+.film-pause-icon { display: none; }
+.film-play-caption { text-shadow: 0 2px 8px #000b; transition: opacity .18s ease; }
+.product-film-play:hover .film-play-disc { transform: scale(1.06); background: #173f32ed; }
+.product-film-play:focus-visible { outline: 3px solid #fff7cf; outline-offset: -6px; }
+.product-film-player[data-playback="playing"] .film-play-icon { display: none; }
+.product-film-player[data-playback="playing"] .film-pause-icon { display: block; }
+.product-film-player[data-playback="playing"] .film-play-disc,
+.product-film-player[data-playback="playing"] .film-play-caption { opacity: 0; }
+.product-film-player[data-playback="playing"] .product-film-play:focus-visible .film-play-disc,
+.product-film-player[data-playback="playing"] .product-film-play:focus-visible .film-play-caption { opacity: 1; }
+@media (hover: hover) {
+  .product-film-player[data-playback="playing"] .product-film-play:hover .film-play-disc,
+  .product-film-player[data-playback="playing"] .product-film-play:hover .film-play-caption { opacity: 1; }
+}
+@media (max-width: 480px) {
+  .product-film-play { --film-controls-clearance: 46px; }
+  .film-play-caption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-play-disc, .film-play-caption { transition: none; }
+}
 .product-film-hero-link {
   display: inline-flex;
   align-items: center;
@@ -1756,7 +1792,6 @@ html { scroll-padding-top: 82px; }
 @media (max-width: 680px) {
   .hero-actions { flex-wrap: wrap; }
   .product-film-panel { border-radius: 16px; }
-  .product-film-play { padding-inline: 11px; font-size: 12px; }
 }
 </style>
 </head>
@@ -1798,19 +1833,21 @@ html { scroll-padding-top: 82px; }
 </div></a></figure>
 </div>
 </section>
-<section class="product-film section-wrap" id="product-film" aria-labelledby="productFilmTitle">
+<section class="product-film section-wrap" id="product-film" aria-label="产品演示视频">
   <div class="product-film-panel">
-    <div class="product-film-heading">
-      <h2 id="productFilmTitle">看山桌宠短片</h2>
-      <p>从桌边终端，到知乎里的回答。</p>
-    </div>
     <div class="product-film-player">
-      <video id="productFilmVideo" aria-labelledby="productFilmTitle" controls playsinline preload="none" poster="./kanshan-film-poster.jpg" width="1920" height="1080">
+      <video id="productFilmVideo" aria-label="看山桌宠产品演示视频" controls playsinline preload="none" poster="./kanshan-film-poster.jpg" width="1920" height="1080">
         <source src="./kanshan-film.mp4" type="video/mp4">
-        <a href="./kanshan-film.mp4">打开看山桌宠短片</a>
+        <a href="./kanshan-film.mp4">打开产品演示视频</a>
       </video>
-      <button class="product-film-play" id="productFilmPlay" type="button" aria-controls="productFilmVideo" hidden>
-        <span aria-hidden="true">▶</span><span>播放短片</span><span>1:20</span>
+      <button class="product-film-play" id="productFilmPlay" type="button" aria-controls="productFilmVideo" aria-label="播放短片" aria-pressed="false">
+        <span class="film-play-content">
+          <span class="film-play-disc" aria-hidden="true">
+            <svg class="film-play-icon" viewBox="0 0 32 32" focusable="false"><path d="M12 7.5 25 16 12 24.5Z" fill="currentColor"/></svg>
+            <svg class="film-pause-icon" viewBox="0 0 32 32" focusable="false"><path d="M10 8h4v16h-4zm8 0h4v16h-4z" fill="currentColor"/></svg>
+          </span>
+          <span class="film-play-caption"><span id="productFilmPlayLabel">播放短片</span><span aria-hidden="true"> · </span><span>1:20</span></span>
+        </span>
       </button>
     </div>
   </div>
@@ -3154,17 +3191,39 @@ if (video) {
 {
   const filmPlayer = document.getElementById('productFilmVideo');
   const filmPlayButton = document.getElementById('productFilmPlay');
-  function showFilmControls() {
-    filmPlayer.controls = true;
-    if (document.activeElement === filmPlayButton) filmPlayer.focus({ preventScroll: true });
-    filmPlayButton.hidden = true;
+  const filmPlayLabel = document.getElementById('productFilmPlayLabel');
+  const filmShell = filmPlayer.closest('.product-film-player');
+  function syncFilmPlayback() {
+    const playing = !filmPlayer.paused && !filmPlayer.ended;
+    const label = filmPlayer.ended ? '重播短片' : playing ? '暂停短片' : '播放短片';
+    filmShell.dataset.playback = playing ? 'playing' : filmPlayer.ended ? 'ended' : 'paused';
+    filmPlayButton.setAttribute('aria-label', label);
+    filmPlayButton.setAttribute('aria-pressed', String(playing));
+    filmPlayLabel.textContent = label;
   }
-  filmPlayer.controls = false;
-  filmPlayButton.hidden = false;
-  filmPlayButton.addEventListener('click', () => {
-    filmPlayer.play().catch(showFilmControls);
+  filmPlayer.controls = true;
+  filmPlayButton.addEventListener('click', async () => {
+    if (!filmPlayer.paused && !filmPlayer.ended) {
+      filmPlayer.pause();
+      return;
+    }
+    if (filmPlayer.ended) filmPlayer.currentTime = 0;
+    if (filmPlayer.error) filmPlayer.load();
+    try {
+      await filmPlayer.play();
+    } catch (error) {
+      syncFilmPlayback();
+      if (error.name !== 'AbortError') notify('视频暂时无法播放，请稍后重试。');
+    }
   });
-  filmPlayer.addEventListener('playing', showFilmControls);
+  for (const event of ['play', 'playing', 'pause', 'ended', 'emptied']) {
+    filmPlayer.addEventListener(event, syncFilmPlayback);
+  }
+  filmPlayer.addEventListener('error', () => {
+    syncFilmPlayback();
+    notify('视频暂时无法播放，请检查网络后重试。');
+  });
+  syncFilmPlayback();
 }
 </script>
 </body></html>
